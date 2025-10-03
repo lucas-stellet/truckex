@@ -13,6 +13,7 @@ defmodule TruckexWeb.MapLive do
       |> assign(:active_vehicles, 0)
       |> assign(:known_vehicles, MapSet.new())
       |> assign(:event_log_open, false)
+      |> assign(:connected, false)
       |> stream_configure(:vehicles, dom_id: &"vehicle-#{&1.vehicle_id}")
       |> stream(:vehicles, [])
       |> stream_configure(:event_log, dom_id: fn event -> "event-#{event.id}" end)
@@ -26,6 +27,7 @@ defmodule TruckexWeb.MapLive do
       # Load initial data asynchronously
       socket =
         socket
+        |> assign(:connected, true)
         |> assign_async(:initial_load, fn ->
           initial_positions = load_recent_positions()
           total_events = TravelStore.all() |> length()
