@@ -8,6 +8,7 @@ defmodule Truckex.Simulator.VehicleSimulator do
   require Logger
 
   alias Truckex.Simulator.Routes
+  alias Truckex.Simulator.SimulatorRegistry
 
   @default_interval :timer.seconds(5)
 
@@ -126,6 +127,13 @@ defmodule Truckex.Simulator.VehicleSimulator do
 
       {:stop, :normal, state}
     end
+  end
+
+  @impl true
+  def terminate(_reason, _state) do
+    # Unregister from the simulator registry when terminating
+    SimulatorRegistry.unregister(self())
+    :ok
   end
 
   # Private Functions

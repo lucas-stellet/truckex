@@ -17,6 +17,7 @@ defmodule Truckex.Application do
       Truckex.Delivery.TravelStore,
       Truckex.Delivery.TravelProducer,
       Truckex.Delivery.TravelConsumer,
+      Truckex.Simulator.SimulatorRegistry,
       # Start to serve requests, typically the last entry
       TruckexWeb.Endpoint
     ]
