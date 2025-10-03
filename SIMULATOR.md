@@ -16,6 +16,15 @@ The `VehicleSimulator` is a GenServer that:
 ```
 VehicleSimulator (GenServer)
     │
+    │ Registers itself
+    ↓
+SimulatorRegistry (GenServer)
+    │
+    │ Tracks active simulators
+    │ Auto-cleanup on process termination
+    │
+VehicleSimulator
+    │
     │ Every 5 seconds (configurable)
     ↓
 Truckex.register_travel/2
@@ -37,10 +46,17 @@ TravelConsumer (GenStage)
     LiveView updates map
 ```
 
-**Benefits of Direct Calls:**
+**Key Components:**
+
+- **SimulatorRegistry**: Tracks all active simulator processes, allows stopping them all at once
+- **VehicleSimulator**: GenServer that sends positions periodically
+- **Direct Function Calls**: No HTTP overhead, faster and more reliable
+
+**Benefits:**
 - ✅ **Faster** - No HTTP serialization/deserialization
 - ✅ **Simpler** - Less code, fewer moving parts
 - ✅ **More reliable** - No network issues
+- ✅ **Manageable** - Can stop all simulators with one command
 - ✅ **Cleaner** - Follows Elixir conventions
 
 ## Routes
@@ -73,7 +89,7 @@ See [ROUTES.md](ROUTES.md) for detailed information about each route.
 ### 1. From the UI (Easiest)
 
 1. Start the server: `mix phx.server`
-2. Open `http://localhost:4000/map`
+2. Open `http://localhost:4000`
 3. Click the **"Start Vehicle"** button
 
 Each click starts a new vehicle on a random route!
@@ -140,7 +156,7 @@ Truckex.start_simulator(
 
 The easiest way to monitor simulators:
 
-1. Open `http://localhost:4000/map`
+1. Open `http://localhost:4000`
 2. Start one or more simulators
 3. Watch them move on the map in real-time!
 
@@ -242,7 +258,7 @@ iex> Truckex.Delivery.TravelStore.all() |> length()
 iex> Truckex.Delivery.TravelStore.all() |> length()
 23
 
-# Open http://localhost:4000/map to see the vehicle moving!
+# Open http://localhost:4000 to see the vehicle moving!
 ```
 
 ## Advanced Configuration
@@ -290,7 +306,7 @@ Simulate fleet operations:
 pids = Truckex.Simulator.Demo.run_multiple(10)
 
 # Each will choose a random route
-# Check the map at http://localhost:4000/map
+# Check the map at http://localhost:4000
 
 # Stop a specific simulator
 Process.exit(Enum.at(pids, 0), :normal)
@@ -325,7 +341,7 @@ This produces realistic speeds based on actual GPS movements:
 
 ### Simulator Starts But Map Doesn't Update
 
-1. **Check if server is running**: Visit `http://localhost:4000/map`
+1. **Check if server is running**: Visit `http://localhost:4000`
 2. **Check browser console**: Press F12, look for errors
 3. **Enable LiveView debug**: In browser console: `liveSocket.enableDebug()`
 4. **Verify PubSub**: Subscribe manually and check for events
@@ -344,15 +360,19 @@ Check OSRM status:
 curl "http://router.project-osrm.org/route/v1/driving/-91.1871,30.4515;-91.1840,30.4540?overview=full&geometries=polyline"
 ```
 
-### Clearing Stored Data
+### Clearing Stored Data and Stopping Simulators
 
 Reset everything:
 
 ```elixir
-# Via IEx
+# Via IEx - Stop all simulators
+Truckex.Simulator.SimulatorRegistry.stop_all()
+
+# Clear stored data
 Truckex.Delivery.TravelStore.clear()
 
-# Or click "Reset Session" button on the map UI
+# Or simply click "Reset Session" button on the map UI
+# (this does both: stops simulators and clears data)
 ```
 
 ### Simulator Crashes
@@ -422,12 +442,45 @@ end
 }
 ```
 
+## Managing Simulators
+
+### Check Active Simulators
+
+```elixir
+# Count active simulators
+iex> Truckex.Simulator.SimulatorRegistry.count()
+5
+
+# Get all simulator PIDs
+iex> Truckex.Simulator.SimulatorRegistry.all_pids()
+[#PID<0.573.0>, #PID<0.574.0>, #PID<0.575.0>, #PID<0.576.0>, #PID<0.577.0>]
+```
+
+### Stop All Simulators
+
+```elixir
+# Stop all running simulators
+iex> Truckex.Simulator.SimulatorRegistry.stop_all()
+5  # Returns count of stopped simulators
+```
+
+### Stop Individual Simulator
+
+```elixir
+# Get PIDs first
+pids = Truckex.Simulator.SimulatorRegistry.all_pids()
+
+# Stop a specific one
+Process.exit(Enum.at(pids, 0), :shutdown)
+```
+
 ## Performance Tips
 
 1. **Limit simultaneous simulators** - 10-20 is reasonable
 2. **Increase interval for many vehicles** - Use 10s instead of 5s
 3. **Clear old data periodically** - Use Reset Session button
-4. **Monitor memory** - Use `:observer.start()` in IEx
+4. **Stop unused simulators** - Use `SimulatorRegistry.stop_all()`
+5. **Monitor memory** - Use `:observer.start()` in IEx
 
 ## Next Steps
 

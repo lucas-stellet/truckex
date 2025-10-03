@@ -41,7 +41,6 @@ A real-time vehicle tracking system built with Phoenix LiveView, featuring live 
 
 - Elixir 1.15+
 - Phoenix 1.7+
-- PostgreSQL (for development)
 
 ### Installation
 
@@ -59,7 +58,7 @@ A real-time vehicle tracking system built with Phoenix LiveView, featuring live 
 
 3. **Open the live map:**
    ```
-   http://localhost:4000/map
+   http://localhost:4000
    ```
 
 4. **Start a vehicle simulator** (click "Start Vehicle" button on the map, or use IEx):
@@ -101,11 +100,15 @@ Phoenix.PubSub.subscribe(Truckex.PubSub, "truck_positions")
 Truckex.Delivery.TravelStore.all()
 ```
 
-### Clear All Data
+### Clear All Data and Stop Simulators
 
-Click "Reset Session" button on the map, or:
+Click "Reset Session" button on the map (stops all simulators and clears data), or manually:
 
 ```elixir
+# Stop all simulators
+Truckex.Simulator.SimulatorRegistry.stop_all()
+
+# Clear stored data
 Truckex.Delivery.TravelStore.clear()
 ```
 
@@ -180,19 +183,6 @@ mix credo
 mix dialyzer
 ```
 
-### Database
-
-```bash
-# Create database
-mix ecto.create
-
-# Run migrations
-mix ecto.migrate
-
-# Reset database
-mix ecto.reset
-```
-
 ## 📦 Tech Stack
 
 - **Backend**: Elixir, Phoenix Framework, Phoenix LiveView
@@ -200,13 +190,12 @@ mix ecto.reset
 - **Real-time**: Phoenix PubSub, LiveView Streams
 - **Concurrency**: GenStage, GenServer, Agent
 - **Routing**: OSRM (Open Source Routing Machine)
-- **Database**: PostgreSQL (development), In-memory Agent (runtime)
 
 ## 🌟 Key Features in Detail
 
 ### Live Map Interface
 
-Access at `http://localhost:4000/map`:
+Access at `http://localhost:4000`:
 
 - **Header**: Shows active vehicle count and total events
 - **Interactive Map**: Pan, zoom, click vehicles for details

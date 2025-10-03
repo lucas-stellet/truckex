@@ -19,7 +19,7 @@ mix phx.server
 Open your browser at:
 
 ```
-http://localhost:4000/map
+http://localhost:4000
 ```
 
 ### 3. Start Vehicles
@@ -150,6 +150,7 @@ Each event shows:
 **Icon**: 🔄
 
 **Function**:
+- **Stops all running simulators** (terminates processes)
 - Clears all stored events
 - Removes all vehicles from map
 - Resets counters to zero
@@ -159,8 +160,9 @@ Each event shows:
 - Testing/demoing repeatedly
 - Map gets too crowded
 - Want to start fresh
+- Need to stop all active vehicles
 
-**Note**: Doesn't stop running simulators, only clears UI data
+**Note**: This completely resets the session and stops all vehicle processes
 
 #### Event Log Button
 
@@ -512,7 +514,7 @@ offset_x = div(sidebar_width_px, 2)
 
 ### Monitor Multiple Maps
 
-Open multiple browser tabs to `http://localhost:4000/map`:
+Open multiple browser tabs to `http://localhost:4000`:
 - All tabs receive same updates via PubSub
 - Each maintains independent map state
 - Perfect for multi-monitor setups

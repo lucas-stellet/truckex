@@ -280,7 +280,7 @@ waypoints = Truckex.Simulator.Routes.get_waypoints(1)
 
 ## Map Visualization
 
-On the real-time map (`http://localhost:4000/map`), you'll see:
+On the real-time map (`http://localhost:4000`), you'll see:
 - **Markers** at current vehicle position
 - **Colored polylines** showing the traveled path
 - **Popups** with information when clicking markers
@@ -434,7 +434,7 @@ Should return JSON with route information.
 ### Visualize Route
 
 1. Start a simulator with a specific route
-2. Open `http://localhost:4000/map`
+2. Open `http://localhost:4000`
 3. Watch the vehicle follow the route
 4. Check if it follows real streets
 
