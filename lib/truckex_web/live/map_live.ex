@@ -50,6 +50,21 @@ defmodule TruckexWeb.MapLive do
   end
 
   @impl true
+  def handle_event("reset_session", _params, socket) do
+    # Clear all stored events
+    :ok = TravelStore.clear()
+
+    socket =
+      socket
+      |> assign(:vehicles, %{})
+      |> assign(:total_events, 0)
+      |> push_event("clear-map", %{})
+      |> put_flash(:info, "Session reset - all vehicles cleared")
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_info({:position_update, event}, socket) do
     # Update vehicles map
     vehicles = Map.put(socket.assigns.vehicles, event.vehicle_id, event)

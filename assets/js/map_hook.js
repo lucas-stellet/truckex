@@ -43,6 +43,11 @@ const MapHook = {
       payload.positions.forEach(pos => this.updatePosition(pos));
     });
 
+    // Listen for clear map event
+    this.handleEvent("clear-map", () => {
+      this.clearMap();
+    });
+
     console.log("MapHook mounted - Leaflet map initialized");
   },
 
@@ -121,6 +126,28 @@ const MapHook = {
     // Simple hash to get consistent color index
     const hash = vehicle_id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return colors[hash % colors.length];
+  },
+
+  clearMap() {
+    // Remove all markers from map
+    Object.values(this.markers).forEach(marker => {
+      this.map.removeLayer(marker);
+    });
+
+    // Remove all polylines from map
+    Object.values(this.polylines).forEach(polyline => {
+      this.map.removeLayer(polyline);
+    });
+
+    // Clear all tracking objects
+    this.markers = {};
+    this.polylines = {};
+    this.positions = {};
+
+    // Reset map view to Baton Rouge center
+    this.map.setView([30.4515, -91.1871], 12);
+
+    console.log("Map cleared - all vehicles removed");
   },
 
   destroyed() {
