@@ -14,6 +14,9 @@ defmodule Truckex.Application do
       {Phoenix.PubSub, name: Truckex.PubSub},
       # Start a worker by calling: Truckex.Worker.start_link(arg)
       # {Truckex.Worker, arg},
+      Truckex.Delivery.TravelStore,
+      Truckex.Delivery.TravelProducer,
+      Truckex.Delivery.TravelConsumer,
       # Start to serve requests, typically the last entry
       TruckexWeb.Endpoint
     ]

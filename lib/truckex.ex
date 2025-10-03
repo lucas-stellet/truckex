@@ -9,7 +9,5 @@ defmodule Truckex do
 
   alias Truckex.UseCase.RegisterTravel
 
-  defdelegate register_travel(params), to: RegisterTravel, as: :execute
-
-  def check_travel_details
+  defdelegate register_travel(travel_id, params), to: RegisterTravel, as: :call
 end
