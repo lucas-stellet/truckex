@@ -9,7 +9,7 @@ defmodule Truckex.Application do
   def start(_type, _args) do
     children = [
       TruckexWeb.Telemetry,
-      Truckex.Repo,
+      # Truckex.Repo,
       {DNSCluster, query: Application.get_env(:truckex, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Truckex.PubSub},
       # Start a worker by calling: Truckex.Worker.start_link(arg)
