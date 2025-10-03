@@ -45,6 +45,7 @@ const MapHook = {
 
     // Listen for clear map event
     this.handleEvent("clear-map", () => {
+      console.log("Received clear-map event - clearing all vehicles from map");
       this.clearMap();
     });
 
@@ -134,6 +135,10 @@ const MapHook = {
   },
 
   clearMap() {
+    console.log("clearMap() called");
+    console.log("Markers before clear:", Object.keys(this.markers).length);
+    console.log("Polylines before clear:", Object.keys(this.polylines).length);
+
     // Remove all markers from map
     Object.values(this.markers).forEach(marker => {
       this.map.removeLayer(marker);
@@ -148,6 +153,9 @@ const MapHook = {
     this.markers = {};
     this.polylines = {};
     this.positions = {};
+
+    console.log("Markers after clear:", Object.keys(this.markers).length);
+    console.log("Polylines after clear:", Object.keys(this.polylines).length);
 
     // Reset map view to Baton Rouge center
     this.map.setView([30.4515, -91.1871], 12);
