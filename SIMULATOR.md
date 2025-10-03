@@ -11,18 +11,22 @@ O `VehicleSimulator` é um GenServer que:
 - Calcula velocidade automaticamente entre pontos usando fórmula Haversine
 - Envia dados via HTTP POST para `/travel/events/:travel_id`
 
-## Trajeto
+## Trajetos
 
-O trajeto padrão é uma rota detalhada por Baton Rouge cobrindo:
-- **Downtown** - State Capitol area
-- **Government Street** - principais avenidas
-- **LSU Campus** - área universitária
-- **Highland Road** - zona comercial
-- **I-10 Interstate** - rodovia interestadual (East & West)
-- **Mall of Louisiana** - shopping center
-- **Retorno ao Downtown** - via I-10 West
+O simulador escolhe **aleatoriamente** uma de **10 rotas diferentes** que seguem **vias reais** de Baton Rouge:
 
-**Total: 173 pontos** ao longo da cidade com coordenadas GPS reais
+1. **Downtown Loop** - Círculo pelo centro seguindo 3rd St, North Blvd, 19th St, Government St
+2. **LSU Campus** - Tour completo pelo campus via Highland Rd, Nicholson Dr, Stadium Dr, Dalrymple Dr
+3. **Government Street Corridor** - Do centro até área da LSU via Government St
+4. **Florida Boulevard** - Corredor leste-oeste no norte de Baton Rouge
+5. **Airline Highway** - Importante corredor comercial norte-sul
+6. **I-10 to Mall** - Interstate 10 até Mall of Louisiana
+7. **Highland Road** - Conecta LSU ao sul de Baton Rouge
+8. **Perkins Road** - Corredor comercial principal
+9. **Nicholson Drive** - Através do campus LSU
+10. **Acadian Thruway** - Importante corredor norte-sul
+
+Cada rota tem **150-180 pontos** interpolados seguindo as vias, durando **12-15 minutos** com intervalo de 5 segundos.
 
 ## Como usar
 

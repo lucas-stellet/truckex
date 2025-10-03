@@ -48,6 +48,11 @@ const MapHook = {
       this.clearMap();
     });
 
+    // Listen for focus vehicle event
+    this.handleEvent("focus-vehicle", (payload) => {
+      this.focusVehicle(payload);
+    });
+
     console.log("MapHook mounted - Leaflet map initialized");
   },
 
@@ -148,6 +153,23 @@ const MapHook = {
     this.map.setView([30.4515, -91.1871], 12);
 
     console.log("Map cleared - all vehicles removed");
+  },
+
+  focusVehicle(payload) {
+    const { vehicle_id, latitude, longitude } = payload;
+
+    // Zoom to vehicle location
+    this.map.setView([latitude, longitude], 16, {
+      animate: true,
+      duration: 0.5
+    });
+
+    // Open the popup if marker exists
+    if (this.markers[vehicle_id]) {
+      this.markers[vehicle_id].openPopup();
+    }
+
+    console.log(`Focused on vehicle: ${vehicle_id}`);
   },
 
   destroyed() {

@@ -65,6 +65,25 @@ defmodule TruckexWeb.MapLive do
   end
 
   @impl true
+  def handle_event("focus_vehicle", %{"vehicle_id" => vehicle_id}, socket) do
+    case Map.get(socket.assigns.vehicles, vehicle_id) do
+      nil ->
+        {:noreply, socket}
+
+      vehicle ->
+        socket =
+          socket
+          |> push_event("focus-vehicle", %{
+            vehicle_id: vehicle_id,
+            latitude: vehicle.latitude,
+            longitude: vehicle.longitude
+          })
+
+        {:noreply, socket}
+    end
+  end
+
+  @impl true
   def handle_info({:position_update, event}, socket) do
     # Update vehicles map
     vehicles = Map.put(socket.assigns.vehicles, event.vehicle_id, event)
