@@ -68,7 +68,8 @@ defmodule Truckex.MixProject do
       {:bandit, "~> 1.5"},
       {:styler, "~> 1.8", only: [:dev, :test], runtime: false},
       {:credo, "~> 1.7.12", only: [:dev, :test], runtime: false},
-      {:gen_stage, "~> 1.3.2"}
+      {:gen_stage, "~> 1.3.2"},
+      {:tidewave, "~> 0.5", only: :dev}
     ]
   end
 
