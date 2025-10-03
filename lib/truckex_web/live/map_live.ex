@@ -2,26 +2,66 @@ defmodule TruckexWeb.MapLive do
   use TruckexWeb, :live_view
 
   alias Truckex.Delivery.TravelStore
+  alias Phoenix.LiveView.AsyncResult
 
   @impl true
   def mount(_params, _session, socket) do
+    socket =
+      socket
+      |> assign(:total_events, 0)
+      |> assign(:active_vehicles, 0)
+      |> assign(:known_vehicles, MapSet.new())
+      |> stream_configure(:vehicles, dom_id: &"vehicle-#{&1.vehicle_id}")
+      |> stream(:vehicles, [])
+      |> assign(:initial_load, AsyncResult.loading())
+
     if connected?(socket) do
       # Subscribe to truck position updates
       Phoenix.PubSub.subscribe(Truckex.PubSub, "truck_positions")
 
-      # Load initial positions from store
-      initial_positions = load_recent_positions()
-
+      # Load initial data asynchronously
       socket =
         socket
-        |> assign(:vehicles, %{})
-        |> assign(:total_events, length(initial_positions))
-        |> push_event("load-positions", %{positions: initial_positions})
+        |> assign_async(:initial_load, fn ->
+          initial_positions = load_recent_positions()
+          total_events = TravelStore.all() |> length()
+
+          {:ok, %{initial_load: %{positions: initial_positions, total: total_events}}}
+        end)
 
       {:ok, socket}
     else
-      {:ok, assign(socket, vehicles: %{}, total_events: 0)}
+      {:ok, socket}
     end
+  end
+
+  @impl true
+  def handle_async(:initial_load, {:ok, %{initial_load: %{positions: positions, total: total}}}, socket) do
+    # Track known vehicles
+    vehicle_ids = MapSet.new(positions, & &1.vehicle_id)
+    active_vehicles = MapSet.size(vehicle_ids)
+
+    # Stream all initial vehicles
+    socket =
+      socket
+      |> assign(:total_events, total)
+      |> assign(:active_vehicles, active_vehicles)
+      |> assign(:known_vehicles, vehicle_ids)
+      |> stream(:vehicles, positions, reset: true)
+
+    # Send positions to JavaScript for map rendering
+    formatted_positions = Enum.map(positions, &format_position/1)
+
+    socket =
+      socket
+      |> push_event("load-positions", %{positions: formatted_positions})
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_async(:initial_load, {:exit, reason}, socket) do
+    {:noreply, put_flash(socket, :error, "Failed to load initial data: #{inspect(reason)}")}
   end
 
   @impl true
@@ -56,8 +96,10 @@ defmodule TruckexWeb.MapLive do
 
     socket =
       socket
-      |> assign(:vehicles, %{})
       |> assign(:total_events, 0)
+      |> assign(:active_vehicles, 0)
+      |> assign(:known_vehicles, MapSet.new())
+      |> stream(:vehicles, [], reset: true)
       |> push_event("clear-map", %{})
       |> put_flash(:info, "Session reset - all vehicles cleared")
 
@@ -66,7 +108,14 @@ defmodule TruckexWeb.MapLive do
 
   @impl true
   def handle_event("focus_vehicle", %{"vehicle_id" => vehicle_id}, socket) do
-    case Map.get(socket.assigns.vehicles, vehicle_id) do
+    # Find most recent event for this vehicle from store
+    vehicle =
+      TravelStore.all()
+      |> Enum.filter(&(&1.vehicle_id == vehicle_id))
+      |> Enum.sort_by(& &1.inserted_at, {:desc, DateTime})
+      |> List.first()
+
+    case vehicle do
       nil ->
         {:noreply, socket}
 
@@ -85,13 +134,22 @@ defmodule TruckexWeb.MapLive do
 
   @impl true
   def handle_info({:position_update, event}, socket) do
-    # Update vehicles map
-    vehicles = Map.put(socket.assigns.vehicles, event.vehicle_id, event)
+    # Check if this is a new vehicle
+    is_new_vehicle = not MapSet.member?(socket.assigns.known_vehicles, event.vehicle_id)
 
     socket =
       socket
-      |> assign(:vehicles, vehicles)
+      |> stream_insert(:vehicles, event, at: 0)
       |> assign(:total_events, socket.assigns.total_events + 1)
+      |> then(fn socket ->
+        if is_new_vehicle do
+          socket
+          |> assign(:known_vehicles, MapSet.put(socket.assigns.known_vehicles, event.vehicle_id))
+          |> assign(:active_vehicles, socket.assigns.active_vehicles + 1)
+        else
+          socket
+        end
+      end)
       |> push_event("update-position", format_position(event))
 
     {:noreply, socket}
@@ -108,7 +166,6 @@ defmodule TruckexWeb.MapLive do
       # Get the most recent position for each vehicle
       List.first(positions)
     end)
-    |> Enum.map(&format_position/1)
   end
 
   defp format_position(event) do

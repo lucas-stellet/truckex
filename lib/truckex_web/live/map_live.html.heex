@@ -14,7 +14,13 @@
         <div class="flex items-center space-x-6">
           <div class="text-center">
             <p class="text-sm text-blue-100">Active Vehicles</p>
-            <p class="text-2xl font-bold">{map_size(@vehicles)}</p>
+            <p class="text-2xl font-bold">
+              <%= if @initial_load.loading do %>
+                <span class="text-lg">⏳</span>
+              <% else %>
+                {@active_vehicles}
+              <% end %>
+            </p>
           </div>
 
           <div class="text-center">
@@ -43,47 +49,43 @@
       </h3>
     </div>
 
-    <div class="overflow-y-auto max-h-80">
-      <%= if map_size(@vehicles) == 0 do %>
-        <div class="p-6 text-center text-gray-500">
-          <p class="text-4xl mb-2">🚛</p>
-          <p class="text-sm">No vehicles currently tracking</p>
-          <p class="text-xs mt-2">Start a simulator to see vehicles on the map</p>
-        </div>
-      <% else %>
-        <%= for {vehicle_id, vehicle} <- @vehicles do %>
-          <div
-            class="px-4 py-3 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer"
-            phx-click="focus_vehicle"
-            phx-value-vehicle_id={vehicle_id}
-          >
-            <div class="flex items-start justify-between">
-              <div class="flex-1">
-                <p class="font-semibold text-gray-800 text-sm">{vehicle_id}</p>
-                <p class="text-xs text-gray-500 mt-1">
-                  Driver: {vehicle.driver_id}
-                </p>
-                <p class="text-xs text-gray-500">
-                  Travel: {vehicle.travel_id}
-                </p>
-              </div>
+    <div id="vehicles-list" phx-update="stream" class="overflow-y-auto max-h-80">
+      <div class="hidden only:block p-6 text-center text-gray-500">
+        <p class="text-4xl mb-2">🚛</p>
+        <p class="text-sm">No vehicles currently tracking</p>
+        <p class="text-xs mt-2">Start a simulator to see vehicles on the map</p>
+      </div>
 
-              <div class="text-right">
-                <p class="text-sm font-semibold text-blue-600">
-                  {format_speed(vehicle.speed)} km/h
-                </p>
-                <p class="text-xs text-gray-400 mt-1">
-                  {format_time(vehicle.timestamp)}
-                </p>
-              </div>
-            </div>
-
-            <div class="mt-2 text-xs text-gray-400 font-mono">
-              {Float.round(vehicle.latitude, 4)}, {Float.round(vehicle.longitude, 4)}
-            </div>
+      <div :for={{id, vehicle} <- @streams.vehicles} id={id}
+        class="px-4 py-3 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer"
+        phx-click="focus_vehicle"
+        phx-value-vehicle_id={vehicle.vehicle_id}
+      >
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <p class="font-semibold text-gray-800 text-sm">{vehicle.vehicle_id}</p>
+            <p class="text-xs text-gray-500 mt-1">
+              Driver: {vehicle.driver_id}
+            </p>
+            <p class="text-xs text-gray-500">
+              Travel: {vehicle.travel_id}
+            </p>
           </div>
-        <% end %>
-      <% end %>
+
+          <div class="text-right">
+            <p class="text-sm font-semibold text-blue-600">
+              {format_speed(vehicle.speed)} km/h
+            </p>
+            <p class="text-xs text-gray-400 mt-1">
+              {format_time(vehicle.timestamp)}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-2 text-xs text-gray-400 font-mono">
+          {Float.round(vehicle.latitude, 4)}, {Float.round(vehicle.longitude, 4)}
+        </div>
+      </div>
     </div>
   </div>
 

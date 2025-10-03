@@ -57,7 +57,7 @@ const MapHook = {
   },
 
   updatePosition(position) {
-    const { vehicle_id, latitude, longitude, speed, timestamp, travel_id } = position;
+    const { vehicle_id, latitude, longitude } = position;
 
     // Store position history
     if (!this.positions[vehicle_id]) {
