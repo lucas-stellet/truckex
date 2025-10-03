@@ -1,7 +1,7 @@
 defmodule Truckex.Simulator.VehicleSimulator do
   @moduledoc """
   GenServer that simulates a vehicle traveling through Baton Rouge, Louisiana.
-  Sends GPS positions periodically to the travel events endpoint.
+  Sends GPS positions periodically directly to the RegisterTravel use case.
   """
 
   use GenServer
@@ -10,7 +10,6 @@ defmodule Truckex.Simulator.VehicleSimulator do
   alias Truckex.Simulator.Routes
 
   @default_interval :timer.seconds(5)
-  @base_url "http://localhost:4000"
 
   defmodule State do
     @moduledoc false
@@ -132,23 +131,18 @@ defmodule Truckex.Simulator.VehicleSimulator do
   # Private Functions
 
   defp send_position(state, lat, lon, speed) do
-    url = "#{@base_url}/travel/events/#{state.travel_id}"
-
-    body = %{
+    params = %{
       vehicle_id: state.vehicle_id,
       driver_id: state.driver_id,
       latitude: lat,
       longitude: lon,
       speed: speed,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now()
     }
 
-    case Req.post(url, json: body) do
-      {:ok, %{status: status}} when status in 200..299 ->
+    case Truckex.register_travel(state.travel_id, params) do
+      {:ok, _event} ->
         :ok
-
-      {:ok, %{status: status, body: body}} ->
-        {:error, "HTTP #{status}: #{inspect(body)}"}
 
       {:error, reason} ->
         {:error, reason}

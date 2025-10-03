@@ -11,8 +11,11 @@ defmodule TruckexWeb.MapLive do
       |> assign(:total_events, 0)
       |> assign(:active_vehicles, 0)
       |> assign(:known_vehicles, MapSet.new())
+      |> assign(:event_log_open, false)
       |> stream_configure(:vehicles, dom_id: &"vehicle-#{&1.vehicle_id}")
       |> stream(:vehicles, [])
+      |> stream_configure(:event_log, dom_id: fn event -> "event-#{event.id}" end)
+      |> stream(:event_log, [])
       |> assign(:initial_load, AsyncResult.loading())
 
     if connected?(socket) do
@@ -100,10 +103,16 @@ defmodule TruckexWeb.MapLive do
       |> assign(:active_vehicles, 0)
       |> assign(:known_vehicles, MapSet.new())
       |> stream(:vehicles, [], reset: true)
+      |> stream(:event_log, [], reset: true)
       |> push_event("clear-map", %{})
       |> put_flash(:info, "Session reset - all vehicles cleared")
 
     {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("toggle_event_log", _params, socket) do
+    {:noreply, assign(socket, :event_log_open, !socket.assigns.event_log_open)}
   end
 
   @impl true
@@ -146,9 +155,13 @@ defmodule TruckexWeb.MapLive do
     # Check if this is a new vehicle
     is_new_vehicle = not MapSet.member?(socket.assigns.known_vehicles, event.vehicle_id)
 
+    # Create log entry for event
+    log_entry = Map.put(event, :description, format_event_description(event, is_new_vehicle))
+
     socket =
       socket
       |> stream_insert(:vehicles, event, at: 0)
+      |> stream_insert(:event_log, log_entry, at: 0, limit: 50)
       |> assign(:total_events, socket.assigns.total_events + 1)
       |> then(fn socket ->
         if is_new_vehicle do
@@ -202,4 +215,15 @@ defmodule TruckexWeb.MapLive do
   end
 
   def format_time(_), do: "N/A"
+
+  defp format_event_description(event, is_new_vehicle) do
+    speed = Float.round(event.speed || 0, 1)
+    coords = "#{Float.round(event.latitude, 4)}, #{Float.round(event.longitude, 4)}"
+
+    if is_new_vehicle do
+      "🆕 New vehicle #{event.vehicle_id} started journey on #{event.travel_id} (Driver: #{event.driver_id}) at #{coords}"
+    else
+      "📍 #{event.vehicle_id} updated position: #{coords} traveling at #{speed} km/h"
+    end
+  end
 end

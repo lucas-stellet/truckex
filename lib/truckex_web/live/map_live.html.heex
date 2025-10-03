@@ -89,6 +89,51 @@
     </div>
   </div>
 
+  <%!-- Event Log Panel --%>
+  <div class="absolute bottom-24 left-4 z-20 transition-all duration-300">
+    <%= if @event_log_open do %>
+      <div class="bg-white rounded-lg shadow-xl overflow-hidden w-96 max-h-96 flex flex-col">
+        <div class="bg-gradient-to-r from-purple-600 to-purple-800 text-white px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-xl">📊</span>
+            <h3 class="font-semibold">Event Log</h3>
+          </div>
+          <button
+            phx-click="toggle_event_log"
+            class="text-white hover:bg-purple-700 rounded p-1 transition-colors"
+          >
+            <span class="text-lg">✕</span>
+          </button>
+        </div>
+
+        <div id="event-log" phx-update="stream" class="overflow-y-auto flex-1 max-h-80">
+          <div class="hidden only:block p-6 text-center text-gray-500">
+            <p class="text-4xl mb-2">📋</p>
+            <p class="text-sm">No events yet</p>
+            <p class="text-xs mt-2">Events will appear here in real-time</p>
+          </div>
+
+          <div :for={{id, event} <- @streams.event_log} id={id}
+            class="px-4 py-3 border-b border-gray-100 hover:bg-purple-50 transition-colors"
+          >
+            <p class="text-xs text-gray-600">{event.description}</p>
+            <p class="text-xs text-gray-400 mt-1 font-mono">
+              {format_time(event.timestamp)}
+            </p>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <button
+        phx-click="toggle_event_log"
+        class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg font-semibold shadow-xl transition-all hover:scale-105 flex items-center space-x-2"
+      >
+        <span class="text-xl">📊</span>
+        <span class="text-sm">Event Log</span>
+      </button>
+    <% end %>
+  </div>
+
   <%!-- Quick Actions --%>
   <div class="absolute bottom-4 left-4 flex gap-3 z-20">
     <button
