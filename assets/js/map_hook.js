@@ -156,20 +156,35 @@ const MapHook = {
   },
 
   focusVehicle(payload) {
-    const { vehicle_id, latitude, longitude } = payload;
+    const {
+      vehicle_id,
+      latitude,
+      longitude,
+      zoom = 16,
+      offset_x = 0,
+      offset_y = 0,
+      animate = true
+    } = payload;
 
-    // Zoom to vehicle location
-    this.map.setView([latitude, longitude], 16, {
-      animate: true,
-      duration: 0.5
+    // Set view with specified zoom level
+    this.map.setView([latitude, longitude], zoom, {
+      animate: animate,
+      duration: animate ? 0.5 : 0
     });
+
+    // Apply offset for sidebar compensation
+    if (offset_x !== 0 || offset_y !== 0) {
+      setTimeout(() => {
+        this.map.panBy([offset_x, offset_y], { animate: false });
+      }, animate ? 100 : 0);
+    }
 
     // Open the popup if marker exists
     if (this.markers[vehicle_id]) {
       this.markers[vehicle_id].openPopup();
     }
 
-    console.log(`Focused on vehicle: ${vehicle_id}`);
+    console.log(`Focused on vehicle: ${vehicle_id} at (${latitude}, ${longitude}) with offset (${offset_x}, ${offset_y})`);
   },
 
   destroyed() {

@@ -120,12 +120,21 @@ defmodule TruckexWeb.MapLive do
         {:noreply, socket}
 
       vehicle ->
+        # Calculate centering parameters
+        # Sidebar width is 320px (20rem), we want to offset by half of it
+        sidebar_width_px = 320
+        offset_x = div(sidebar_width_px, 2)
+
         socket =
           socket
           |> push_event("focus-vehicle", %{
             vehicle_id: vehicle_id,
             latitude: vehicle.latitude,
-            longitude: vehicle.longitude
+            longitude: vehicle.longitude,
+            zoom: 16,
+            offset_x: offset_x,
+            offset_y: 0,
+            animate: true
           })
 
         {:noreply, socket}
