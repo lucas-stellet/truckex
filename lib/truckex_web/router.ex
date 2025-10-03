@@ -18,6 +18,7 @@ defmodule TruckexWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    live "/map", MapLive
   end
 
   scope "/travel/events", TruckexWeb do

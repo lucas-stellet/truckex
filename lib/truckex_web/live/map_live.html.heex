@@ -1,0 +1,99 @@
+<div class="h-screen w-screen flex flex-col">
+  <%!-- Header --%>
+  <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg z-10">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <span class="text-3xl">🚚</span>
+          <div>
+            <h1 class="text-2xl font-bold">Truckex Live Tracking</h1>
+            <p class="text-sm text-blue-100">Real-time truck positions in Baton Rouge, LA</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-6">
+          <div class="text-center">
+            <p class="text-sm text-blue-100">Active Vehicles</p>
+            <p class="text-2xl font-bold">{map_size(@vehicles)}</p>
+          </div>
+
+          <div class="text-center">
+            <p class="text-sm text-blue-100">Total Events</p>
+            <p class="text-2xl font-bold">{@total_events}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <%!-- Flash messages --%>
+  <Layouts.flash_group flash={@flash} />
+
+  <%!-- Map Container --%>
+  <div class="flex-1 relative">
+    <div id="map" phx-hook="MapHook" phx-update="ignore" class="absolute inset-0"></div>
+  </div>
+
+  <%!-- Vehicles Sidebar (collapsible) --%>
+  <div class="absolute top-24 right-4 w-80 bg-white rounded-lg shadow-xl overflow-hidden z-20 max-h-96">
+    <div class="bg-gray-100 px-4 py-3 border-b border-gray-200">
+      <h3 class="font-semibold text-gray-800 flex items-center">
+        <span class="mr-2">📍</span>
+        Active Vehicles
+      </h3>
+    </div>
+
+    <div class="overflow-y-auto max-h-80">
+      <%= if map_size(@vehicles) == 0 do %>
+        <div class="p-6 text-center text-gray-500">
+          <p class="text-4xl mb-2">🚛</p>
+          <p class="text-sm">No vehicles currently tracking</p>
+          <p class="text-xs mt-2">Start a simulator to see vehicles on the map</p>
+        </div>
+      <% else %>
+        <%= for {vehicle_id, vehicle} <- @vehicles do %>
+          <div class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <p class="font-semibold text-gray-800 text-sm">{vehicle_id}</p>
+                <p class="text-xs text-gray-500 mt-1">
+                  Driver: {vehicle.driver_id}
+                </p>
+                <p class="text-xs text-gray-500">
+                  Travel: {vehicle.travel_id}
+                </p>
+              </div>
+
+              <div class="text-right">
+                <p class="text-sm font-semibold text-blue-600">
+                  {format_speed(vehicle.speed)} km/h
+                </p>
+                <p class="text-xs text-gray-400 mt-1">
+                  {format_time(vehicle.timestamp)}
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-2 text-xs text-gray-400 font-mono">
+              {Float.round(vehicle.latitude, 4)}, {Float.round(vehicle.longitude, 4)}
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%!-- Quick Actions --%>
+  <div class="absolute bottom-4 left-4 flex gap-3 z-20">
+    <button
+      phx-click="start_simulator"
+      class="bg-green-600 hover:bg-green-700 text-white px-6 py-4 rounded-lg font-semibold shadow-xl transition-all hover:scale-105 flex items-center space-x-3"
+    >
+      <span class="text-2xl">🚚</span>
+      <div class="text-left">
+        <div class="text-sm font-bold">Start Vehicle</div>
+        <div class="text-xs opacity-90">Begin new simulation</div>
+      </div>
+    </button>
+  </div>
+</div>
