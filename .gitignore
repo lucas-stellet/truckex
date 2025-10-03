@@ -35,8 +35,5 @@ truckex-*.tar
 npm-debug.log
 /assets/node_modules/
 
-rel/env.sh.eex
-rel/overlays/bin/migrate
-rel/overlays/bin/migrate.bat
-rel/overlays/bin/server
-rel/overlays/bin/server.bat
+/rel/
+/priv/static
