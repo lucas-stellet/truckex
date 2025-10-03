@@ -103,3 +103,32 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+/* Leaflet Map Styles */
+#map {
+  height: 100%;
+  width: 100%;
+  z-index: 0;
+}
+
+.truck-marker {
+  background: transparent;
+  border: none;
+}
+
+.truck-icon {
+  font-size: 24px;
+  text-align: center;
+  line-height: 30px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.truck-popup h3 {
+  margin: 0 0 8px 0;
+  color: #1f2937;
+}
+
+.truck-popup p {
+  margin: 4px 0;
+  color: #4b5563;
+}
