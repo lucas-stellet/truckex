@@ -2,6 +2,7 @@ defmodule TruckexWeb.MapLive do
   use TruckexWeb, :live_view
 
   alias Truckex.Delivery.TravelStore
+  alias Truckex.Simulator.SimulatorRegistry
   alias Phoenix.LiveView.AsyncResult
 
   @impl true
@@ -76,7 +77,10 @@ defmodule TruckexWeb.MapLive do
 
     # Start the simulator
     case Truckex.start_simulator(travel_id, vehicle_id, driver_id) do
-      {:ok, _pid} ->
+      {:ok, pid} ->
+        # Register the simulator so we can stop it later
+        SimulatorRegistry.register(pid, vehicle_id)
+
         socket =
           socket
           |> put_flash(:info, "Started #{vehicle_id} on #{travel_id}")
@@ -94,19 +98,13 @@ defmodule TruckexWeb.MapLive do
 
   @impl true
   def handle_event("reset_session", _params, socket) do
+    # Stop all active simulators
+    SimulatorRegistry.stop_all()
+
     # Clear all stored events
     :ok = TravelStore.clear()
 
-    socket =
-      socket
-      |> assign(:total_events, 0)
-      |> assign(:active_vehicles, 0)
-      |> assign(:known_vehicles, MapSet.new())
-      |> stream(:vehicles, [], reset: true)
-      |> stream(:event_log, [], reset: true)
-      |> push_event("clear-map", %{})
-      |> put_flash(:info, "Session reset - all vehicles cleared")
-
+    # Page will reload via onclick handler in template
     {:noreply, socket}
   end
 
