@@ -1,78 +1,78 @@
 # Vehicle Simulator
 
-O simulador de veículos permite testar o sistema de rastreamento em tempo real sem precisar de dados reais.
+The vehicle simulator allows you to test the real-time tracking system without needing actual data.
 
-## Como funciona
+## How It Works
 
-O `VehicleSimulator` é um GenServer que:
-- Simula um caminhão percorrendo Baton Rouge, Louisiana
-- Envia posições GPS a cada 5 segundos (configurável)
-- Duração aproximada: 14 minutos
-- Calcula velocidade automaticamente entre pontos usando fórmula Haversine
-- Envia dados via HTTP POST para `/travel/events/:travel_id`
+The `VehicleSimulator` is a GenServer that:
+- Simulates a truck traveling through Baton Rouge, Louisiana
+- Sends GPS positions every 5 seconds (configurable)
+- Approximate duration: 14 minutes
+- Automatically calculates speed between points using Haversine formula
+- Sends data via HTTP POST to `/travel/events/:travel_id`
 
-## Trajetos
+## Routes
 
-O simulador escolhe **aleatoriamente** uma de **10 rotas diferentes** que seguem **vias reais** de Baton Rouge:
+The simulator **randomly** chooses one of **10 different routes** that follow **real roads** of Baton Rouge:
 
-1. **Downtown Loop** - Círculo pelo centro seguindo 3rd St, North Blvd, 19th St, Government St
-2. **LSU Campus** - Tour completo pelo campus via Highland Rd, Nicholson Dr, Stadium Dr, Dalrymple Dr
-3. **Government Street Corridor** - Do centro até área da LSU via Government St
-4. **Florida Boulevard** - Corredor leste-oeste no norte de Baton Rouge
-5. **Airline Highway** - Importante corredor comercial norte-sul
-6. **I-10 to Mall** - Interstate 10 até Mall of Louisiana
-7. **Highland Road** - Conecta LSU ao sul de Baton Rouge
-8. **Perkins Road** - Corredor comercial principal
-9. **Nicholson Drive** - Através do campus LSU
-10. **Acadian Thruway** - Importante corredor norte-sul
+1. **Downtown Loop** - Circle through downtown following 3rd St, North Blvd, 19th St, Government St
+2. **LSU Campus** - Complete tour through campus via Highland Rd, Nicholson Dr, Stadium Dr, Dalrymple Dr
+3. **Government Street Corridor** - From downtown to LSU area via Government St
+4. **Florida Boulevard** - East-west corridor in north Baton Rouge
+5. **Airline Highway** - Important north-south commercial corridor
+6. **I-10 to Mall** - Interstate 10 to Mall of Louisiana
+7. **Highland Road** - Connects LSU to south Baton Rouge
+8. **Perkins Road** - Main commercial corridor
+9. **Nicholson Drive** - Through LSU campus
+10. **Acadian Thruway** - Important north-south corridor
 
-Cada rota tem **150-180 pontos** interpolados seguindo as vias, durando **12-15 minutos** com intervalo de 5 segundos.
+Each route has **150-180 interpolated points** following the roads, lasting **12-15 minutes** with 5-second intervals.
 
-## Como usar
+## How to Use
 
-### 1. Iniciar o servidor
+### 1. Start the Server
 
 ```bash
 mix phx.server
 ```
 
-### 2. Em outro terminal, iniciar IEx
+### 2. In Another Terminal, Start IEx
 
 ```bash
 iex -S mix
 ```
 
-### 3. Usar as funções demo
+### 3. Use the Demo Functions
 
 ```elixir
-# Demo padrão (5s entre posições, ~14 minutos, 173 pontos)
+# Standard demo (5s between positions, ~14 minutes, 173 points)
 Truckex.Simulator.Demo.run()
 
-# Demo rápido (2s entre posições, ~6 minutos)
+# Fast demo (2s between positions, ~6 minutes)
 Truckex.Simulator.Demo.run_fast()
 
-# Múltiplos veículos simultâneos
+# Multiple simultaneous vehicles
 Truckex.Simulator.Demo.run_multiple(3)
 
-# Inscrever no PubSub e ver atualizações em tempo real
+# Subscribe to PubSub and see real-time updates
 Truckex.Simulator.Demo.subscribe_and_watch()
 ```
 
-### 4. Ou usar diretamente
+### 4. Or Use Directly
 
 ```elixir
-# Iniciar um simulador customizado
+# Start a custom simulator
 Truckex.start_simulator("travel-123", "truck-456", "driver-789")
 
-# Com intervalo customizado (10 segundos)
+# With custom interval (10 seconds)
 Truckex.start_simulator("travel-123", "truck-456", "driver-789", interval: 10_000)
 ```
 
-## Monitorando
+## Monitoring
 
 ### Via Logs
 
-O simulador gera logs informativos:
+The simulator generates informative logs:
 
 ```
 [truck-456] Position 5/20: lat=30.412, lon=-91.178, speed=65.3 km/h
@@ -80,58 +80,58 @@ O simulador gera logs informativos:
 
 ### Via PubSub
 
-Inscreva-se no tópico `truck_positions`:
+Subscribe to the `truck_positions` topic:
 
 ```elixir
 Phoenix.PubSub.subscribe(Truckex.PubSub, "truck_positions")
 
-# Agora você receberá mensagens:
+# Now you will receive messages:
 # {:position_update, event}
 ```
 
 ### Via TravelStore
 
-Consulte as posições armazenadas:
+Query stored positions:
 
 ```elixir
-# Todas as posições de uma viagem
+# All positions of a trip
 Truckex.Delivery.TravelStore.get("travel-123")
 
-# Todas as posições de todas as viagens
+# All positions of all trips
 Truckex.Delivery.TravelStore.all()
 ```
 
-## Exemplo completo
+## Complete Example
 
 ```elixir
-# Terminal 1: Iniciar servidor
+# Terminal 1: Start server
 $ mix phx.server
 
 # Terminal 2: IEx
 $ iex -S mix
 
-# No IEx:
+# In IEx:
 iex> Phoenix.PubSub.subscribe(Truckex.PubSub, "truck_positions")
 :ok
 
 iex> Truckex.Simulator.Demo.run()
-# Agora você verá as posições sendo enviadas a cada 5 segundos
-# O trajeto completo levará ~14 minutos
+# Now you'll see positions being sent every 5 seconds
+# The complete journey will take ~14 minutes
 
-# Conforme as posições chegam, você receberá:
+# As positions arrive, you'll receive:
 # {:position_update, %{id: "...", travel_id: "...", latitude: ..., ...}}
 
-# Consultar posições armazenadas em tempo real
+# Query stored positions in real-time
 iex> Truckex.Delivery.TravelStore.all() |> length()
-# Verá o número crescendo: 1, 2, 3, ..., até 173
+# You'll see the number growing: 1, 2, 3, ..., up to 173
 
 iex> Truckex.Delivery.TravelStore.get("travel-BR-123")
 [%{id: "...", travel_id: "travel-BR-123", latitude: 30.4515, ...}, ...]
 ```
 
-## Configuração avançada
+## Advanced Configuration
 
-### Trajeto customizado
+### Custom Route
 
 ```elixir
 custom_route = [
@@ -149,31 +149,31 @@ Truckex.start_simulator(
 )
 ```
 
-### Múltiplos simuladores
+### Multiple Simulators
 
 ```elixir
-# Iniciar 5 veículos simultaneamente
+# Start 5 vehicles simultaneously
 pids = Truckex.Simulator.Demo.run_multiple(5)
 
-# Parar um simulador específico
+# Stop a specific simulator
 Process.exit(Enum.at(pids, 0), :normal)
 ```
 
 ## Troubleshooting
 
-### Simulador não envia posições
+### Simulator Doesn't Send Positions
 
-Verifique se o servidor Phoenix está rodando em `http://localhost:4000`
+Check if the Phoenix server is running at `http://localhost:4000`
 
-### Mudando a URL base
+### Changing the Base URL
 
-Edite `lib/truckex/simulator/vehicle_simulator.ex`:
+Edit `lib/truckex/simulator/vehicle_simulator.ex`:
 
 ```elixir
-@base_url "http://localhost:4000"  # Altere aqui
+@base_url "http://localhost:4000"  # Change here
 ```
 
-### Limpando dados armazenados
+### Clearing Stored Data
 
 ```elixir
 Truckex.Delivery.TravelStore.clear()

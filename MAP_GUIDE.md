@@ -1,79 +1,79 @@
 # 🗺️ Live Map Guide
 
-## Visão Geral
+## Overview
 
-O Truckex agora possui um mapa em tempo real que exibe a localização de todos os caminhões ativos usando **Leaflet.js + OpenStreetMap** - 100% gratuito, sem necessidade de API keys!
+Truckex now has a real-time map that displays the location of all active trucks using **Leaflet.js + OpenStreetMap** - 100% free, no API keys required!
 
-## Como usar
+## How to Use
 
-### 1. Iniciar o servidor Phoenix
+### 1. Start the Phoenix Server
 
 ```bash
 mix phx.server
 ```
 
-### 2. Acessar o mapa
+### 2. Access the Map
 
-Abra seu navegador em:
+Open your browser at:
 
 ```
 http://localhost:4000/map
 ```
 
-### 3. Iniciar simuladores
+### 3. Start Simulators
 
-Em outro terminal, abra IEx:
+In another terminal, open IEx:
 
 ```bash
 iex -S mix
 ```
 
-E rode um dos comandos:
+And run one of the commands:
 
 ```elixir
-# Simulador padrão (5s de intervalo, ~14 minutos)
+# Standard simulator (5s interval, ~14 minutes)
 Truckex.Simulator.Demo.run()
 
-# Simulador rápido (2s de intervalo, ~6 minutos)
+# Fast simulator (2s interval, ~6 minutes)
 Truckex.Simulator.Demo.run_fast()
 
-# Múltiplos veículos
+# Multiple vehicles
 Truckex.Simulator.Demo.run_multiple(3)
 ```
 
-### 4. Observar o mapa
+### 4. Watch the Map
 
-Você verá:
-- 🚚 **Markers de caminhões** aparecendo no mapa em tempo real
-- 🎨 **Trilhas coloridas** mostrando o trajeto de cada veículo
-- 📊 **Sidebar** com lista de veículos ativos e suas estatísticas
-- 📍 **Popups** ao clicar nos markers com informações detalhadas
+You will see:
+- 🚚 **Truck markers** appearing on the map in real-time
+- 🎨 **Colored trails** showing the path of each vehicle
+- 📊 **Sidebar** with list of active vehicles and their statistics
+- 📍 **Popups** when clicking markers with detailed information
 
 ## Features
 
-### Mapa Interativo
+### Interactive Map
 
-- **Zoom e Pan**: Use mouse/touch para navegar
-- **Markers**: Ícone 🚚 para cada veículo
-- **Polylines**: Trilha do caminho percorrido
-- **Popups**: Clique no marker para ver detalhes
+- **Zoom and Pan**: Use mouse/touch to navigate
+- **Markers**: 🚚 icon for each vehicle
+- **Polylines**: Trail of the traveled path
+- **Popups**: Click on marker to see details
 
-### Sidebar de Veículos
+### Vehicle Sidebar
 
-Mostra para cada veículo:
+Shows for each vehicle:
 - Vehicle ID
 - Driver ID
 - Travel ID
-- Velocidade atual (km/h)
-- Última atualização (timestamp)
-- Coordenadas GPS
+- Current speed (km/h)
+- Last update (timestamp)
+- GPS coordinates
 
-### Header com Estatísticas
+### Header with Statistics
 
-- **Active Vehicles**: Número de veículos sendo rastreados
-- **Total Events**: Total de posições registradas
+- **Active Vehicles**: Number of vehicles being tracked
+- **Total Events**: Total positions recorded
 
-## Arquitetura Técnica
+## Technical Architecture
 
 ### Stack
 
@@ -89,103 +89,103 @@ Leaflet.js
 OpenStreetMap Tiles
 ```
 
-### Fluxo de Dados
+### Data Flow
 
-1. **Simulador** envia posição via HTTP POST
-2. **Controller** valida input
-3. **Producer** recebe evento
-4. **Consumer** processa e armazena
-5. **PubSub** faz broadcast
-6. **LiveView** recebe atualização
-7. **Hook** atualiza mapa via JavaScript
+1. **Simulator** sends position via HTTP POST
+2. **Controller** validates input
+3. **Producer** receives event
+4. **Consumer** processes and stores
+5. **PubSub** broadcasts
+6. **LiveView** receives update
+7. **Hook** updates map via JavaScript
 
-### Componentes
+### Components
 
-| Componente | Arquivo | Função |
-|------------|---------|---------|
-| LiveView | `map_live.ex` | Gerencia state e PubSub |
-| Template | `map_live.html.heex` | UI do mapa |
-| Hook | `map_hook.js` | Integração Leaflet |
-| CSS | `app.css` | Estilos do mapa |
+| Component | File | Function |
+|-----------|------|----------|
+| LiveView | `map_live.ex` | Manages state and PubSub |
+| Template | `map_live.html.heex` | Map UI |
+| Hook | `map_hook.js` | Leaflet integration |
+| CSS | `app.css` | Map styles |
 
-## Customização
+## Customization
 
-### Mudar centro inicial do mapa
+### Change Initial Map Center
 
-Edite `assets/js/map_hook.js`:
+Edit `assets/js/map_hook.js`:
 
 ```javascript
 this.map = L.map(this.el, {
-  center: [30.4515, -91.1871], // Mude aqui
+  center: [30.4515, -91.1871], // Change here
   zoom: 12
 });
 ```
 
-### Mudar cores das trilhas
+### Change Trail Colors
 
-Edite `getVehicleColor()` em `map_hook.js`:
+Edit `getVehicleColor()` in `map_hook.js`:
 
 ```javascript
 const colors = [
-  '#3b82f6', // adicione ou modifique cores
+  '#3b82f6', // add or modify colors
   // ...
 ];
 ```
 
-### Adicionar mais informações no popup
+### Add More Information to Popup
 
-Edite `createPopupContent()` em `map_hook.js`:
+Edit `createPopupContent()` in `map_hook.js`:
 
 ```javascript
 return `
   <div class="truck-popup">
     <h3>${vehicle_id}</h3>
-    <!-- Adicione mais campos aqui -->
+    <!-- Add more fields here -->
   </div>
 `;
 ```
 
 ## Troubleshooting
 
-### Mapa não carrega
+### Map Doesn't Load
 
-1. Verifique se você tem internet (para baixar tiles do OpenStreetMap)
-2. Abra o console do navegador (F12) e veja se há erros
-3. Confirme que o Leaflet foi carregado: `window.L` deve existir
+1. Check if you have internet (to download OpenStreetMap tiles)
+2. Open browser console (F12) and check for errors
+3. Confirm Leaflet was loaded: `window.L` should exist
 
-### Markers não aparecem
+### Markers Don't Appear
 
-1. Verifique se o simulador está rodando
-2. No console do navegador, digite: `liveSocket.enableDebug()`
-3. Veja se os eventos `update-position` estão chegando
+1. Check if the simulator is running
+2. In the browser console, type: `liveSocket.enableDebug()`
+3. See if `update-position` events are arriving
 
-### Performance lenta
+### Slow Performance
 
-1. Reduza o número de simuladores simultâneos
-2. Limpe posições antigas: `Truckex.Delivery.TravelStore.clear()`
-3. Aumente o intervalo do simulador: `interval: 10_000`
+1. Reduce the number of simultaneous simulators
+2. Clear old positions: `Truckex.Delivery.TravelStore.clear()`
+3. Increase simulator interval: `interval: 10_000`
 
-## Próximos Passos
+## Next Steps
 
-### Features sugeridas
+### Suggested Features
 
-- [ ] Filtro por veículo específico
-- [ ] Clustering de markers quando há muitos veículos
-- [ ] Heatmap de densidade de tráfego
-- [ ] Replay de trajetos anteriores
-- [ ] Exportar trajeto para GPX/KML
-- [ ] Alertas para desvios de rota
-- [ ] Modo escuro para o mapa
+- [ ] Filter by specific vehicle
+- [ ] Marker clustering when there are many vehicles
+- [ ] Traffic density heatmap
+- [ ] Replay of previous routes
+- [ ] Export route to GPX/KML
+- [ ] Alerts for route deviations
+- [ ] Dark mode for the map
 
-### Melhorias técnicas
+### Technical Improvements
 
-- [ ] Cache de tiles para uso offline
-- [ ] Compressão de polylines (algoritmo Douglas-Peucker)
-- [ ] Debounce de atualizações muito frequentes
-- [ ] Testes E2E com Wallaby
-- [ ] Metrics com Telemetry
+- [ ] Tile cache for offline use
+- [ ] Polyline compression (Douglas-Peucker algorithm)
+- [ ] Debounce very frequent updates
+- [ ] E2E tests with Wallaby
+- [ ] Metrics with Telemetry
 
-## Recursos
+## Resources
 
 - [Leaflet Documentation](https://leafletjs.com/reference.html)
 - [OpenStreetMap](https://www.openstreetmap.org/)
@@ -193,4 +193,4 @@ return `
 
 ---
 
-**Dica**: Para uma experiência completa, abra o mapa em uma tela e o IEx em outra. Você verá as posições atualizando em tempo real! 🚀
+**Tip**: For a complete experience, open the map on one screen and IEx on another. You'll see positions updating in real-time! 🚀
