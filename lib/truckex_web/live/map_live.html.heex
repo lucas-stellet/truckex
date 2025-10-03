@@ -50,7 +50,7 @@
     </div>
 
     <div id="vehicles-list" phx-update="stream" class="overflow-y-auto max-h-80">
-      <div class="hidden only:block p-6 text-center text-gray-500">
+      <div id="vehicles-empty-state" class="hidden only:block p-6 text-center text-gray-500">
         <p class="text-4xl mb-2">🚛</p>
         <p class="text-sm">No vehicles currently tracking</p>
         <p class="text-xs mt-2">Start a simulator to see vehicles on the map</p>
@@ -107,7 +107,7 @@
         </div>
 
         <div id="event-log" phx-update="stream" class="overflow-y-auto flex-1 max-h-80">
-          <div class="hidden only:block p-6 text-center text-gray-500">
+          <div id="event-log-empty-state" class="hidden only:block p-6 text-center text-gray-500">
             <p class="text-4xl mb-2">📋</p>
             <p class="text-sm">No events yet</p>
             <p class="text-xs mt-2">Events will appear here in real-time</p>
@@ -152,6 +152,7 @@
   <div class="absolute bottom-4 right-4 flex gap-3 z-20">
     <button
       phx-click="reset_session"
+      onclick="setTimeout(() => window.location.reload(), 100)"
       class="bg-red-600 hover:bg-red-700 text-white px-6 py-4 rounded-lg font-semibold shadow-xl transition-all hover:scale-105 flex items-center space-x-3"
     >
       <span class="text-2xl">🔄</span>
